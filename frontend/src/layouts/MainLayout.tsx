@@ -1,5 +1,5 @@
 import { Outlet, useNavigate } from 'react-router-dom';
-import { Home, Search, MessageSquare, Bell, User, Plus, Compass, LogOut, Image, Video, Users, CircleDollarSign, MoreHorizontal, Trophy } from 'lucide-react';
+import { Home, Search, MessageSquare, Bell, User, Compass, Users, CircleDollarSign, MoreHorizontal, Trophy } from 'lucide-react';
 import { useState } from 'react';
 import CreatePostModal from '../components/CreatePostModal';
 import { useAuthStore } from '../store/authStore';

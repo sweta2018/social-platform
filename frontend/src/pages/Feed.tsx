@@ -1,4 +1,4 @@
-import { Heart, MessageSquare, MoreHorizontal, CircleDollarSign, Image as ImageIcon, Smile, PlayCircle, Mic, AlignLeft, X, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Heart, MessageSquare, MoreHorizontal, CircleDollarSign, Image as ImageIcon, Smile, AlignLeft, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { usePostStore } from '../store/postStore';
 import { useNavigate } from 'react-router-dom';
