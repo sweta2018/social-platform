@@ -1,4 +1,4 @@
-import { Outlet, useNavigate } from 'react-router-dom';
+import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { Home, Search, MessageSquare, Bell, User, Compass, Users, CircleDollarSign, MoreHorizontal, Trophy } from 'lucide-react';
 import { useState } from 'react';
 import CreatePostModal from '../components/CreatePostModal';
@@ -6,6 +6,7 @@ import { useAuthStore } from '../store/authStore';
 
 export default function MainLayout() {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const { user, logout } = useAuthStore();
@@ -29,15 +30,17 @@ export default function MainLayout() {
   };
 
   const navItems = [
-    { icon: <Home size={20} />, label: 'Home', active: true, path: '/' },
-    { icon: <MessageSquare size={20} />, label: 'Post with Comments' },
-    { icon: <Users size={20} />, label: 'Creators' },
+    { icon: <Home size={20} />, label: 'Home', path: '/' },
+    { icon: <MessageSquare size={20} />, label: 'Post with Comments', path: '/post-comments' },
+    { icon: <Users size={20} />, label: 'Creators', path: '/creators' },
     { icon: <User size={20} />, label: 'Profile', path: '/gallery' },
-    { icon: <MessageSquare size={20} />, label: 'Messages' },
-    { icon: <Bell size={20} />, label: 'Notifications', badge: 3 },
-    { icon: <Trophy size={20} />, label: 'Leaderboard' },
-    { icon: <Users size={20} />, label: 'Users' },
+    { icon: <MessageSquare size={20} />, label: 'Messages', path: '/messages' },
+    { icon: <Bell size={20} />, label: 'Notifications', badge: 3, path: '/notifications' },
+    { icon: <Trophy size={20} />, label: 'Leaderboard', path: '/leaderboard' },
+    { icon: <Users size={20} />, label: 'Users', path: '/users' },
   ];
+
+  const activeNavItem = navItems.find(item => item.path === pathname) || navItems[0];
 
   return (
     <div className="relative flex h-screen w-full font-sans bg-[#f0f2f5] text-[#1f2937] overflow-hidden">
@@ -51,24 +54,26 @@ export default function MainLayout() {
           </div>
 
           <nav className="flex flex-col gap-1 mb-8">
-            {navItems.map((item, idx) => (
+            {navItems.map((item, idx) => {
+              const isActive = item.path === pathname;
+              return (
               <button 
                 key={idx}
                 onClick={() => item.path && navigate(item.path)}
                 className={`flex items-center justify-between px-4 py-3 rounded-2xl transition-colors font-medium text-[14px]
-                  ${item.active ? 'bg-white text-[#9b72fa] shadow-sm' : 'text-[#6b7280] hover:bg-white/50 hover:text-[#1f2937]'}
+                  ${isActive ? 'bg-white text-[#9b72fa] shadow-sm' : 'text-[#6b7280] hover:bg-white/50 hover:text-[#1f2937]'}
                 `}
               >
                 <div className="flex items-center gap-4">
                   {item.icon} {item.label}
                 </div>
                 {item.badge && (
-                  <span className="bg-[#e83e8c] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[20px] text-center">
+                  <span className="bg-[#ec4899] text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
                     {item.badge}
                   </span>
                 )}
               </button>
-            ))}
+            )})}
           </nav>
 
           <button onClick={() => setIsCreateOpen(true)} className="w-full bg-[#9b72fa] hover:bg-[#8b5cf6] text-white font-bold py-3.5 rounded-2xl shadow-sm transition-colors mb-auto flex items-center justify-center gap-2 text-sm">
@@ -114,8 +119,8 @@ export default function MainLayout() {
         <main className="flex-1 h-full overflow-y-auto scrollbar-hide flex flex-col px-4 lg:px-8 xl:px-12 relative">
           {/* Header */}
           <div className="sticky top-0 z-20 bg-[#f0f2f5]/90 backdrop-blur-md py-6 flex items-center gap-2 text-[#9ca3af] font-semibold text-sm border-b border-transparent">
-             <Home size={18} className="text-[#1f2937]" />
-             <span className="text-[#1f2937]">Home</span>
+             <div className="text-[#1f2937] [&>svg]:w-[18px] [&>svg]:h-[18px]">{activeNavItem.icon}</div>
+             <span className="text-[#1f2937]">{activeNavItem.label}</span>
           </div>
 
           <div className="pb-12 pt-4 w-full max-w-[850px] mx-auto">
