@@ -1,6 +1,7 @@
 import { Heart, MessageSquare, MoreHorizontal, CircleDollarSign, Image as ImageIcon, Smile, AlignLeft, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { usePostStore } from '../store/postStore';
+import { useAuthStore } from '../store/authStore';
 import { useNavigate } from 'react-router-dom';
 
 const MULTI_IMAGES = [
@@ -14,11 +15,27 @@ const MULTI_IMAGES = [
 ];
 
 export default function Feed() {
-  const { posts, toggleLike, loadMorePosts } = usePostStore();
+  const { posts, toggleLike, loadMorePosts, addPost } = usePostStore();
+  const { user } = useAuthStore();
   const navigate = useNavigate();
 
   const [activeImages, setActiveImages] = useState<string[] | null>(null);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [caption, setCaption] = useState('');
+
+  const handlePost = () => {
+    if (!caption.trim() || !user) return;
+    
+    addPost({
+      author: user.username,
+      avatar: user.avatar,
+      caption: caption.trim(),
+      location: 'Earth',
+      image: `https://picsum.photos/seed/${Date.now()}/800/800`
+    });
+    
+    setCaption('');
+  };
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -58,12 +75,15 @@ export default function Feed() {
       {/* Inline Create Post (X.com Style) */}
       <div className="w-full bg-white rounded-[1.5rem] pt-5 shadow-sm border border-gray-100 flex flex-col">
         <div className="flex gap-3 px-5">
-          <img src="https://i.pravatar.cc/150?img=1" className="w-10 h-10 rounded-full object-cover" />
+          <img src={user?.avatar || "https://i.pravatar.cc/150?img=1"} className="w-10 h-10 rounded-full object-cover" />
           <div className="flex-1 flex flex-col pt-1">
             <input 
                type="text" 
                placeholder="What's happening?" 
                className="w-full bg-transparent text-xl text-[#1f2937] placeholder:text-gray-500 focus:outline-none mb-6"
+               value={caption}
+               onChange={(e) => setCaption(e.target.value)}
+               onKeyDown={(e) => e.key === 'Enter' && handlePost()}
             />
             
             <div className="w-full border-b border-gray-100 mb-3"></div>
@@ -81,7 +101,11 @@ export default function Feed() {
                  </button>
               </div>
               
-              <button className="bg-[#9b72fa] hover:bg-[#8b5cf6] text-white font-bold py-1.5 px-6 rounded-full text-[15px] transition-colors shadow-sm">
+              <button 
+                onClick={handlePost}
+                disabled={!caption.trim()}
+                className="bg-[#9b72fa] hover:bg-[#8b5cf6] text-white font-bold py-1.5 px-6 rounded-full text-[15px] transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+              >
                 Post
               </button>
             </div>
